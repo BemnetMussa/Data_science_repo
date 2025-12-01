@@ -1,0 +1,439 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "display_name": "Python 3",
+      "language": "python",
+      "name": "python3"
+    },
+    "language_info": {
+      "codemirror_mode": {
+        "name": "ipython",
+        "version": 3
+      },
+      "file_extension": ".py",
+      "mimetype": "text/x-python",
+      "name": "python",
+      "nbconvert_exporter": "python",
+      "pygments_lexer": "ipython3",
+      "version": "3.7.3"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/BemnetMussa/Data_science_repo/blob/main/%20Cryptocurrency%20Closing%20Price%20Prediction\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "trFRqFe0KC76"
+      },
+      "source": [
+        "# First Submission\n",
+        "## Cryptocurrency Closing Price Prediction Challenge\n",
+        "\n",
+        "The objective of this challenge is to create a machine learning model that will predict closing price for a crypto currency coing."
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "id": "YBArGtJwFzwO"
+      },
+      "source": [
+        "# Import libraries\n",
+        "import pandas as pd\n",
+        "import numpy as np\n",
+        "import matplotlib.pyplot as plt\n",
+        "from sklearn.model_selection import train_test_split\n",
+        "from sklearn.linear_model import LinearRegression\n",
+        "from google.colab import files\n",
+        "from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error\n",
+        "from xgboost import XGBRegressor\n"
+      ],
+      "execution_count": 4,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "id": "A1Nlsw9lGHTB",
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 349
+        },
+        "outputId": "07a48899-2668-46be-9813-38286bea5f3b"
+      },
+      "source": [
+        "# Load files\n",
+        "train = pd.read_csv('Train.csv')\n",
+        "test = pd.read_csv('Test.csv')\n",
+        "ss = pd.read_csv('SampleSubmission.csv')"
+      ],
+      "execution_count": 5,
+      "outputs": [
+        {
+          "output_type": "error",
+          "ename": "FileNotFoundError",
+          "evalue": "[Errno 2] No such file or directory: 'Train.csv'",
+          "traceback": [
+            "\u001b[0;31m---------------------------------------------------------------------------\u001b[0m",
+            "\u001b[0;31mFileNotFoundError\u001b[0m                         Traceback (most recent call last)",
+            "\u001b[0;32m/tmp/ipython-input-3102571028.py\u001b[0m in \u001b[0;36m<cell line: 0>\u001b[0;34m()\u001b[0m\n\u001b[1;32m      1\u001b[0m \u001b[0;31m# Load files\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0;32m----> 2\u001b[0;31m \u001b[0mtrain\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0mpd\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mread_csv\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0;34m'Train.csv'\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0m\u001b[1;32m      3\u001b[0m \u001b[0mtest\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0mpd\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mread_csv\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0;34m'Test.csv'\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m      4\u001b[0m \u001b[0mss\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0mpd\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mread_csv\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0;34m'SampleSubmission.csv'\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n",
+            "\u001b[0;32m/usr/local/lib/python3.12/dist-packages/pandas/io/parsers/readers.py\u001b[0m in \u001b[0;36mread_csv\u001b[0;34m(filepath_or_buffer, sep, delimiter, header, names, index_col, usecols, dtype, engine, converters, true_values, false_values, skipinitialspace, skiprows, skipfooter, nrows, na_values, keep_default_na, na_filter, verbose, skip_blank_lines, parse_dates, infer_datetime_format, keep_date_col, date_parser, date_format, dayfirst, cache_dates, iterator, chunksize, compression, thousands, decimal, lineterminator, quotechar, quoting, doublequote, escapechar, comment, encoding, encoding_errors, dialect, on_bad_lines, delim_whitespace, low_memory, memory_map, float_precision, storage_options, dtype_backend)\u001b[0m\n\u001b[1;32m   1024\u001b[0m     \u001b[0mkwds\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mupdate\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mkwds_defaults\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m   1025\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0;32m-> 1026\u001b[0;31m     \u001b[0;32mreturn\u001b[0m \u001b[0m_read\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mfilepath_or_buffer\u001b[0m\u001b[0;34m,\u001b[0m \u001b[0mkwds\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0m\u001b[1;32m   1027\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m   1028\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n",
+            "\u001b[0;32m/usr/local/lib/python3.12/dist-packages/pandas/io/parsers/readers.py\u001b[0m in \u001b[0;36m_read\u001b[0;34m(filepath_or_buffer, kwds)\u001b[0m\n\u001b[1;32m    618\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m    619\u001b[0m     \u001b[0;31m# Create the parser.\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0;32m--> 620\u001b[0;31m     \u001b[0mparser\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0mTextFileReader\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mfilepath_or_buffer\u001b[0m\u001b[0;34m,\u001b[0m \u001b[0;34m**\u001b[0m\u001b[0mkwds\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0m\u001b[1;32m    621\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m    622\u001b[0m     \u001b[0;32mif\u001b[0m \u001b[0mchunksize\u001b[0m \u001b[0;32mor\u001b[0m \u001b[0miterator\u001b[0m\u001b[0;34m:\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n",
+            "\u001b[0;32m/usr/local/lib/python3.12/dist-packages/pandas/io/parsers/readers.py\u001b[0m in \u001b[0;36m__init__\u001b[0;34m(self, f, engine, **kwds)\u001b[0m\n\u001b[1;32m   1618\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m   1619\u001b[0m         \u001b[0mself\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mhandles\u001b[0m\u001b[0;34m:\u001b[0m \u001b[0mIOHandles\u001b[0m \u001b[0;34m|\u001b[0m \u001b[0;32mNone\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0;32mNone\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0;32m-> 1620\u001b[0;31m         \u001b[0mself\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0m_engine\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0mself\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0m_make_engine\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mf\u001b[0m\u001b[0;34m,\u001b[0m \u001b[0mself\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mengine\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0m\u001b[1;32m   1621\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m   1622\u001b[0m     \u001b[0;32mdef\u001b[0m \u001b[0mclose\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mself\u001b[0m\u001b[0;34m)\u001b[0m \u001b[0;34m->\u001b[0m \u001b[0;32mNone\u001b[0m\u001b[0;34m:\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n",
+            "\u001b[0;32m/usr/local/lib/python3.12/dist-packages/pandas/io/parsers/readers.py\u001b[0m in \u001b[0;36m_make_engine\u001b[0;34m(self, f, engine)\u001b[0m\n\u001b[1;32m   1878\u001b[0m                 \u001b[0;32mif\u001b[0m \u001b[0;34m\"b\"\u001b[0m \u001b[0;32mnot\u001b[0m \u001b[0;32min\u001b[0m \u001b[0mmode\u001b[0m\u001b[0;34m:\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m   1879\u001b[0m                     \u001b[0mmode\u001b[0m \u001b[0;34m+=\u001b[0m \u001b[0;34m\"b\"\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0;32m-> 1880\u001b[0;31m             self.handles = get_handle(\n\u001b[0m\u001b[1;32m   1881\u001b[0m                 \u001b[0mf\u001b[0m\u001b[0;34m,\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m   1882\u001b[0m                 \u001b[0mmode\u001b[0m\u001b[0;34m,\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n",
+            "\u001b[0;32m/usr/local/lib/python3.12/dist-packages/pandas/io/common.py\u001b[0m in \u001b[0;36mget_handle\u001b[0;34m(path_or_buf, mode, encoding, compression, memory_map, is_text, errors, storage_options)\u001b[0m\n\u001b[1;32m    871\u001b[0m         \u001b[0;32mif\u001b[0m \u001b[0mioargs\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mencoding\u001b[0m \u001b[0;32mand\u001b[0m \u001b[0;34m\"b\"\u001b[0m \u001b[0;32mnot\u001b[0m \u001b[0;32min\u001b[0m \u001b[0mioargs\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mmode\u001b[0m\u001b[0;34m:\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m    872\u001b[0m             \u001b[0;31m# Encoding\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0;32m--> 873\u001b[0;31m             handle = open(\n\u001b[0m\u001b[1;32m    874\u001b[0m                 \u001b[0mhandle\u001b[0m\u001b[0;34m,\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m    875\u001b[0m                 \u001b[0mioargs\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mmode\u001b[0m\u001b[0;34m,\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n",
+            "\u001b[0;31mFileNotFoundError\u001b[0m: [Errno 2] No such file or directory: 'Train.csv'"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from google.colab import drive\n",
+        "drive.mount('/content/drive')"
+      ],
+      "metadata": {
+        "id": "GdD3CV8GVy6l"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "id": "a7Jni6DMGVKd"
+      },
+      "source": [
+        "# check data shapes\n",
+        "train.shape, test.shape, ss.shape"
+      ],
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "id": "LRHncK2pHSmR"
+      },
+      "source": [
+        "# Preview train\n",
+        "train.head()"
+      ],
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "id": "7miwQ34Jcpbz"
+      },
+      "source": [
+        "test.head()"
+      ],
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "id": "T4tqzRGccpnU"
+      },
+      "source": [
+        "ss.head()"
+      ],
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "m7PmKG0OeHBC"
+      },
+      "source": [
+        "# Missing Values - Analysis\n"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "id": "0YgW1BBvd7l9"
+      },
+      "source": [
+        "# Check if there any missing values in train set\n",
+        "ax = train.isna().sum().sort_values().plot(kind = 'barh', figsize = (9, 10))\n",
+        "plt.title('Percentage of Missing Values Per Column in Train Set', fontdict={'size':15})\n",
+        "for p in ax.patches:\n",
+        "    percentage ='{:,.0f}%'.format((p.get_width()/train.shape[0])*100)\n",
+        "    width, height =p.get_width(),p.get_height()\n",
+        "    x=p.get_x()+width+0.02\n",
+        "    y=p.get_y()+height/2\n",
+        "    ax.annotate(percentage,(x,y))"
+      ],
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "id": "eBzu4neOeFDt"
+      },
+      "source": [
+        "# Check if there missing values in test set\n",
+        "ax = test.isna().sum().sort_values().plot(kind = 'barh', figsize = (9, 10))\n",
+        "plt.title('Percentage of Missing Values Per Column in Test Set', fontdict={'size':15})\n",
+        "\n",
+        "for p in ax.patches:\n",
+        "    percentage ='{:,.1f}%'.format((p.get_width()/test.shape[0])*100)\n",
+        "    width, height =p.get_width(),p.get_height()\n",
+        "    x=p.get_x()+width+0.02\n",
+        "    y=p.get_y()+height/2\n",
+        "    ax.annotate(percentage,(x,y))"
+      ],
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "id": "u_PUS8MxeNRU"
+      },
+      "source": [
+        "# Check for duplicates\n",
+        "train.duplicated().any(), test.duplicated().any()"
+      ],
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "# Clean The Data\n"
+      ],
+      "metadata": {
+        "id": "pAwtOEzNMeNp"
+      }
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "id": "NvMm4aMlb59g"
+      },
+      "source": [
+        "# Drop the empty columns\n",
+        "cols_to_drop = ['youtube', 'medium']\n",
+        "train = train.drop(columns=cols_to_drop, errors='ignore')\n",
+        "test = test.drop(columns=cols_to_drop, errors='ignore')\n",
+        "\n",
+        "# Impute Missing Values\n",
+        "# Fill 'close' with mean\n",
+        "train['close'] = train['close'].fillna(train['close'].mean())\n",
+        "\n",
+        "# Now, use interpolate() to draw a line between the missing points\n",
+        "train = train.interpolate(method='linear', limit_direction='both')\n",
+        "test = test.interpolate(method='linear', limit_direction='both')\n",
+        "\n",
+        "# (Safety net) Fill any remaining NaNs at the very edges with 0\n",
+        "train = train.fillna(0)\n",
+        "test = test.fillna(0)\n",
+        "\n",
+        "# features (Use everything except ID and Close)\n",
+        "features = [col for col in train.columns if col not in ['id','youtube', 'medium', 'close']]\n",
+        "X = train[features]\n",
+        "y = train['close']\n",
+        "\n",
+        "# Random Split\n",
+        "X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.2, random_state=42)\n",
+        "\n",
+        "# Train the model on the training data only for initial evaluation\n",
+        "model = XGBRegressor(n_estimators=1000, learning_rate=0.05, n_jobs=-1, random_state=42)\n",
+        "model.fit(X_train, y_train)\n"
+      ],
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "f3bb06db"
+      },
+      "source": [
+        "### Model Evaluation\n",
+        "\n",
+        "Let's evaluate the performance of our Linear Regression model using common regression metrics such as R-squared, Mean Absolute Error (MAE), and Mean Squared Error (MSE). These metrics will help us understand how well our model's predictions align with the actual values."
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "id": "b5a93258"
+      },
+      "source": [
+        "# Calculate evaluation metrics\n",
+        "# Predict on the validation set (X_val) to get predictions for evaluation\n",
+        "y_pred_val = model.predict(X_val)\n",
+        "\n",
+        "r2 = r2_score(y_val, y_pred_val)\n",
+        "mae = mean_absolute_error(y_val, y_pred_val)\n",
+        "mse = mean_squared_error(y_val, y_pred_val)\n",
+        "rmse = np.sqrt(mse)\n",
+        "\n",
+        "print(f\"R-squared (R2): {r2:.4f}\")\n",
+        "print(f\"Mean Absolute Error (MAE): {mae:.4f}\")\n",
+        "print(f\"Mean Squared Error (MSE): {mse:.4f}\")\n",
+        "print(f\"Root Mean Squared Error (RMSE): {rmse:.4f}\")"
+      ],
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [],
+      "metadata": {
+        "id": "rwDKDpOES37Y"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "id": "302344f0"
+      },
+      "source": [
+        "import matplotlib.pyplot as plt\n",
+        "import seaborn as sns\n",
+        "\n",
+        "# Generate predictions for the plot\n",
+        "y_pred_validation = model.predict(X_val)\n",
+        "\n",
+        "# --- 3. YOUR PLOTTING CODE ---\n",
+        "# Create a DataFrame for easier plotting\n",
+        "results_df = pd.DataFrame({\n",
+        "    'Actual': y_val,             # Using y_val instead of y_test\n",
+        "    'Predicted': y_pred_validation\n",
+        "})\n",
+        "\n",
+        "# Reset index to plot against sequential points\n",
+        "results_df = results_df.reset_index(drop=True)\n",
+        "\n",
+        "plt.figure(figsize=(15, 10))\n",
+        "sns.lineplot(data=results_df[['Actual', 'Predicted']])\n",
+        "plt.title('Actual vs. Predicted Closing Prices (Validation Set) - FIXED ZEROS')\n",
+        "plt.xlabel('Data Point Index')\n",
+        "plt.ylabel('Closing Price')\n",
+        "plt.legend()\n",
+        "plt.grid(True)\n",
+        "\n",
+        "# --- ZOOM IN (Your settings) ---\n",
+        "# I set it to 100 points so you can see the lines clearly overlapping\n",
+        "start_index = 0\n",
+        "end_index = 1000\n",
+        "min_price = 0\n",
+        "max_price = 15000\n",
+        "\n",
+        "plt.xlim(start_index, end_index)\n",
+        "plt.ylim(min_price, max_price)\n",
+        "\n",
+        "plt.show()"
+      ],
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "ffdb1daf"
+      },
+      "source": [
+        "The plot above shows how closely your model's predictions (`Predicted`) track the actual closing prices (`Actual`) over the validation set. You can observe the general trend and identify any significant deviations where the prediction line strays from the actual line."
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "model.fit(X, y)\n",
+        "\n",
+        "# Make Predictions on the Test File\n",
+        "# We use the exact same features we used for training\n",
+        "test_predictions = model.predict(test[features])\n",
+        "\n",
+        "# Create the Submission DataFrame\n",
+        "# Zindi requires two columns: 'ID' and the prediction (usually 'close')\n",
+        "submission = pd.DataFrame({\n",
+        "    'ID': test['id'],\n",
+        "    'close': test_predictions\n",
+        "})\n",
+        "\n",
+        "# Save to CSV\n",
+        "filename = 'Submission_XGBoost_Interpolated.csv'\n",
+        "submission.to_csv(filename, index=False)\n",
+        "files.download(filename)\n"
+      ],
+      "metadata": {
+        "id": "gsUSaQ9pfu4C"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# --- SANITY CHECK ---\n",
+        "\n",
+        "# 1. Did we accidentally leave the answer ('close') in the features?\n",
+        "if 'close' in X_train.columns:\n",
+        "    print(\"🚨 CRITICAL ERROR: The 'close' column is inside X_train!\")\n",
+        "    print(\"The model is seeing the answer before predicting.\")\n",
+        "else:\n",
+        "    print(\"✅ Good: The 'close' column is NOT in the features.\")\n",
+        "\n",
+        "# 2. Are we predicting on the right data?\n",
+        "print(f\"\\nTraining Data Size: {len(X_train)} rows\")\n",
+        "print(f\"Validation Data Size: {len(X_val)} rows\")\n",
+        "print(f\"Predictions Size:   {len(y_pred_validation)} rows\")\n",
+        "\n",
+        "if len(y_pred_validation) == len(X_train):\n",
+        "    print(\"🚨 CRITICAL ERROR: You are predicting on the TRAINING set.\")\n",
+        "    print(\"You are asking the model to answer questions it has already memorized.\")\n",
+        "elif len(y_pred_validation) == len(X_val):\n",
+        "    print(\"✅ Good: You are predicting on the VALIDATION set (New data).\")\n",
+        "\n",
+        "# 3. Check Correlation (The \"Cheat Code\" Theory)\n",
+        "# If High and Low are 99.9% correlated with Close, the model is just doing math.\n",
+        "correlation = train[['high', 'low', 'close']].corr()\n",
+        "print(\"\\nCorrelation with Close Price:\")\n",
+        "print(correlation['close'])"
+      ],
+      "metadata": {
+        "id": "Sgmqzjm6hG7D"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [],
+      "metadata": {
+        "id": "Q-3ALzsgjYce"
+      },
+      "execution_count": null,
+      "outputs": []
+    }
+  ]
+}
